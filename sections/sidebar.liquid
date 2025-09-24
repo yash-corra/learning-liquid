@@ -1,0 +1,30 @@
+<div id="sidebar-drawer-backdrop" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.3); z-index:9998;"></div>
+<div id="sidebar-drawer" style="position:fixed; top:0; right:-550px; width:550px; height:100vh; background:#fff; z-index:9999; transition:right 0.3s;">
+    <button id="sidebar-drawer-close" style="position:absolute; top:16px; left:16px; z-index:10000;">Close</button>
+    <!-- Drawer content goes here -->
+</div>
+<button id="sidebar-drawer-open" style="position:fixed; top:16px; right:16px; z-index:9997;">Open Sidebar</button>
+<script>
+    const drawer = document.getElementById('sidebar-drawer');
+    const backdrop = document.getElementById('sidebar-drawer-backdrop');
+    const openBtn = document.getElementById('sidebar-drawer-open');
+    const closeBtn = document.getElementById('sidebar-drawer-close');
+
+    function openDrawer() {
+        drawer.style.right = '0';
+        backdrop.style.display = 'block';
+    }
+    function closeDrawer() {
+        drawer.style.right = '-550px';
+        backdrop.style.display = 'none';
+    }
+    openBtn.addEventListener('click', openDrawer);
+    closeBtn.addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+</script>
+
+{% schema %}
+{
+    "name": "Sidebar"
+}
+{% endschema %}

@@ -1,0 +1,186 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{{ page_title }} - {{ shop.name }}</title>
+        {{ 'theme.css' | asset_url | stylesheet_tag }}
+        
+    {{content_for_header}}
+    {%  style  %} 
+        {{settings.heading_font |  font_face: font_display:'swap'}}
+        {{settings.body_font |  font_face: font_display:'swap'}}
+        :root{
+            --font-heading--family: {{ settings.heading_font.family | default: 'Arial, sans-serif' }},{{settings.heading_font.fallback_families}};
+            --font-body--family: {{ settings.body_font.family | default: 'Helvetica, sans-serif' }},{{settings.heading_font.fallback_families}};;
+        }
+    {% endstyle %}
+    <style>
+    .cart-page {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 32px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+    }
+    .cart-page h1 {
+    font-size: 2.2rem;
+    margin-bottom: 24px;
+    color: #222;
+    }
+    .cart-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 32px;
+    }
+    .cart-table th, .cart-table td {
+    padding: 16px 12px;
+    text-align: left;
+    }
+    .cart-table th {
+    background: #f5f5f5;
+    color: #333;
+    font-weight: 600;
+    }
+    .cart-table tr {
+    border-bottom: 1px solid #eee;
+    }
+    .cart-product {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    }
+    .cart-product img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: #fafafa;
+    }
+    .cart-summary {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.2rem;
+    margin-bottom: 24px;
+    }
+    .cart-total-label {
+    color: #555;
+    }
+    .cart-total-value {
+    color: #27ae60;
+    font-weight: bold;
+    font-size: 1.3rem;
+    }
+    .checkout-btn {
+    display: inline-block;
+    background: #222;
+    color: #fff;
+    padding: 14px 36px;
+    border-radius: 6px;
+    font-size: 1.1rem;
+    text-decoration: none;
+    transition: background 0.2s;
+    }
+    .checkout-btn:hover {
+    background: #27ae60;
+    }
+    @media (max-width: 800px) {
+    .cart-page {
+    padding: 16px;
+    }
+    .cart-table th, .cart-table td {
+    padding: 10px 6px;
+    }
+    .cart-product img {
+    width: 40px;
+    height: 40px;
+    }
+    }
+        </style>
+        <style>
+        .store-header {
+            width: 100%;
+            background: linear-gradient(90deg, #fff 60%, #f1f3f6 100%);
+            box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+            padding: 0;
+            margin-bottom: 32px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 32px;
+        }
+        .header-logo img {
+            height: 48px;
+            width: auto;
+            display: block;
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+            background: #fff;
+            transition: transform 0.18s;
+        }
+        .header-logo img:hover {
+            transform: scale(1.06) rotate(-2deg);
+        }
+        .header-nav {
+            display: flex;
+            gap: 32px;
+        }
+        .header-nav a {
+            color: #222;
+            font-size: 1.08rem;
+            font-weight: 500;
+            text-decoration: none;
+            padding: 8px 18px;
+            border-radius: 6px;
+            transition: background 0.18s, color 0.18s;
+        }
+        .header-nav a:hover, .header-nav a:focus {
+            background: #27ae60;
+            color: #fff;
+        }
+        @media (max-width: 900px) {
+            .header-container {
+                padding: 12px 4vw;
+            }
+            .header-nav {
+                gap: 18px;
+            }
+            .header-logo img {
+                height: 38px;
+            }
+        }
+        @media (max-width: 600px) {
+            .header-container {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+                padding: 8px 2vw;
+            }
+            .header-nav {
+                width: 100%;
+                gap: 8px;
+                justify-content: flex-start;
+            }
+            .header-logo img {
+                height: 32px;
+            }
+        }
+        </style>
+        <script src="{{ 'cart.js' | asset_url }}" defer></script>
+        <script src="{{ 'theme.js' | asset_url }}" defer></script>
+    </head>
+    <body>
+        {% sections 'header-group' %}
+        {{content_for_layout}}
+        {% sections 'footer-group' %}
+    </body>
+</html>

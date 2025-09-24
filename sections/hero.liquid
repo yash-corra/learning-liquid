@@ -1,0 +1,155 @@
+{% stylesheet %}
+    .hero-section {
+        padding: 64px 0 48px 0;
+        min-height: 480px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .hero-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 48px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .hero-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .hero-title {
+        font-size: 3rem;
+        font-weight: 800;
+        color: #222;
+        margin: 0;
+        line-height: 1.1;
+    }
+
+    .hero-subtitle {
+        font-size: 1.3rem;
+        color: #555;
+        margin: 0;
+        max-width: 500px;
+    }
+
+    .hero-btn {
+        display: inline-block;
+        background: linear-gradient(90deg, #27ae60 0%, #2196f3 100%);
+        color: #fff;
+        padding: 16px 44px;
+        border-radius: 8px;
+        font-size: 1.15rem;
+        font-weight: 600;
+        text-decoration: none;
+        box-shadow: 0 2px 12px rgba(33, 150, 243, 0.10);
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.15s;
+        outline: none;
+    }
+
+    .hero-btn:hover,
+    .hero-btn:focus {
+        background: linear-gradient(90deg, #2196f3 0%, #27ae60 100%);
+        transform: translateY(-2px) scale(1.03);
+    }
+
+    .hero-image img {
+        max-width: 420px;
+        width: 100%;
+        border-radius: 16px;
+        box-shadow: 0 4px 32px rgba(0, 0, 0, 0.10);
+        background: #f5f5f5;
+    }
+
+    @media (max-width: 900px) {
+        .hero-container {
+            flex-direction: column-reverse;
+            gap: 32px;
+            text-align: center;
+        }
+
+        .hero-content {
+            align-items: center;
+        }
+
+        .hero-image img {
+            max-width: 320px;
+        }
+    }
+{% endstylesheet %}
+
+
+<section class="hero-section" style="background: {{ section.settings.background_gradient }};">
+  <div class="hero-container container">
+    <div class="hero-content">
+      <h1 class="hero-title">{{ section.settings.heading }}</h1>
+      <p class="hero-subtitle">{{ section.settings.subheading }}</p>
+      {% if section.settings.button_label != blank and section.settings.button_link != blank %}
+        <a href="{{ section.settings.button_link }}" class="hero-btn">{{ section.settings.button_label }}</a>
+      {% endif %}
+    </div>
+    {% if section.settings.image != blank %}
+      <div class="hero-image">
+        <img src="{{ section.settings.image | image_url: width:600 }}" alt="{{ section.settings.heading }}" />
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+
+
+{% schema %}
+{
+  "name": "Hero Section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Welcome to Our Store!"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Discover the best products and deals, handpicked just for you."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Hero Image"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button Label",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link",
+      "default": "/collections/all"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background Gradient",
+      "default": "linear-gradient(90deg, #f8fafc 0%, #e3f0ff 100%)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Beautiful Hero Section",
+      "category": "General"
+    }
+  ]
+}
+{% endschema %}

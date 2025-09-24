@@ -1,0 +1,444 @@
+{%- liquid
+  assign mega_menu_blocks = section.blocks | where: 'type', 'mega_menu'
+-%}
+
+<header class="store-header" data-section-id="{{ section.id }}">
+  <div class="header-container">
+    <a href="/" class="header-logo">
+      {% if shop.brand.logo %}
+        <img src="{{ shop.brand.logo | image_url: width: 200 }}" alt="{{ shop.name }} Logo" />
+      {% endif %}
+      {% unless shop.brand.logo %}
+        <span>{{ shop.name }}</span>
+      {% endunless %}
+    </a>
+
+    <nav class="header-nav">
+      {% for link in linklists.main-menu.links %}
+        {%- liquid
+          assign has_mega_menu = false
+          assign mega_menu_block = null
+          
+          for block in mega_menu_blocks
+            if block.settings.menu_item == link.title
+              assign has_mega_menu = true
+              assign mega_menu_block = block
+              break
+            endif
+          endfor
+        -%}
+        
+        <div class="nav-item{% if has_mega_menu %} has-mega-menu{% endif %}">
+          <a href="{{ link.url }}" class="nav-link" 
+             {% if has_mega_menu %}aria-expanded="false" aria-haspopup="true"{% endif %}>
+            {{ link.title }}
+            {% if has_mega_menu %}
+              <svg class="nav-arrow" width="8" height="5" viewBox="0 0 8 5" fill="none">
+                <path d="M1 1L4 4L7 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            {% endif %}
+          </a>
+          
+          {% if has_mega_menu and mega_menu_block %}
+            {% render 'mega-menu', mega_menu: mega_menu_block, link: link %}
+          {% endif %}
+        </div>
+      {% endfor %}
+    </nav>
+
+    <button class="mobile-menu-toggle" aria-label="Toggle mobile menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</header>
+
+{%- style -%}
+  .store-header {
+    position: relative;
+    background: {{ section.settings.header_background_color | default: '#ffffff' }};
+    border-bottom: 1px solid {{ section.settings.header_border_color | default: '#e5e5e5' }};
+    z-index: 100;
+    overflow: visible;
+  }
+
+  .header-container {
+    max-width: {{ section.settings.container_width | default: '1200px' }};
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: {{ section.settings.header_height | default: '80px' }};
+  }
+
+  .header-logo img {
+    max-height: {{ section.settings.logo_height | default: '50px' }};
+    width: auto;
+  }
+
+  .header-nav {
+    display: flex;
+    gap: {{ section.settings.nav_spacing | default: '32px' }};
+  }
+
+  .nav-item {
+    position: relative;
+  }
+
+  .has-mega-menu {
+    position: static;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    color: {{ section.settings.nav_text_color | default: '#000000' }};
+    font-weight: {{ section.settings.nav_font_weight | default: '500' }};
+    font-size: {{ section.settings.nav_font_size | default: '16px' }};
+    transition: color 0.3s ease;
+  }
+
+  .nav-link:hover {
+    color: {{ section.settings.nav_hover_color | default: '#666666' }};
+  }
+
+  .nav-arrow {
+    transition: transform 0.3s ease;
+  }
+
+  .has-mega-menu:hover .nav-arrow {
+    transform: rotate(180deg);
+  }
+
+  .mobile-menu-toggle {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+  }
+
+  .mobile-menu-toggle span {
+    width: 24px;
+    height: 2px;
+    background: {{ section.settings.nav_text_color | default: '#000000' }};
+    transition: all 0.3s ease;
+  }
+
+  @media (max-width: 768px) {
+    .header-nav {
+      display: none;
+    }
+    
+    .mobile-menu-toggle {
+      display: flex;
+    }
+  }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "Header",
+  "class": "section-header",
+  "settings": [
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "text",
+      "id": "container_width",
+      "label": "Container width",
+      "default": "1200px"
+    },
+    {
+      "type": "text",
+      "id": "header_height",
+      "label": "Header height",
+      "default": "80px"
+    },
+    {
+      "type": "header",
+      "content": "Logo"
+    },
+    {
+      "type": "text",
+      "id": "logo_height",
+      "label": "Logo height",
+      "default": "50px"
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "text",
+      "id": "nav_spacing",
+      "label": "Navigation spacing",
+      "default": "32px"
+    },
+    {
+      "type": "text",
+      "id": "nav_font_size",
+      "label": "Navigation font size",
+      "default": "16px"
+    },
+    {
+      "type": "select",
+      "id": "nav_font_weight",
+      "label": "Navigation font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi-bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "500"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "header_background_color",
+      "label": "Header background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "header_border_color",
+      "label": "Header border",
+      "default": "#e5e5e5"
+    },
+    {
+      "type": "color",
+      "id": "nav_text_color",
+      "label": "Navigation text",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "nav_hover_color",
+      "label": "Navigation hover",
+      "default": "#666666"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "mega_menu",
+      "name": "Mega menu",
+      "settings": [
+        {
+          "type": "text",
+          "id": "menu_item",
+          "label": "Menu item",
+          "info": "Enter menu item to apply a mega menu dropdown. Must match exactly with your navigation menu item."
+        },
+        {
+          "type": "select",
+          "id": "layout",
+          "label": "Layout",
+          "options": [
+            {
+              "value": "horizontal",
+              "label": "Horizontal"
+            },
+            {
+              "value": "horizontal_center",
+              "label": "Horizontal (centered)"
+            },
+            {
+              "value": "vertical",
+              "label": "Vertical"
+            }
+          ],
+          "default": "horizontal"
+        },
+        {
+          "type": "range",
+          "id": "max_columns",
+          "label": "Maximum columns",
+          "min": 1,
+          "max": 4,
+          "step": 1,
+          "default": 4
+        },
+        {
+          "type": "select",
+          "id": "submenu_style",
+          "label": "Submenu style",
+          "options": [
+            {
+              "value": "bold_text",
+              "label": "Bold - text only"
+            },
+            {
+              "value": "bold_heading",
+              "label": "Bold - headings only"
+            }
+          ],
+          "default": "bold_heading"
+        },
+        {
+          "type": "header",
+          "content": "Image 1"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_1",
+          "label": "Image",
+          "info": "1200 x 1200px .jpg recommended"
+        },
+        {
+          "type": "text",
+          "id": "image_heading_1",
+          "label": "Heading"
+        },
+        {
+          "type": "url",
+          "id": "image_link_1",
+          "label": "Link"
+        },
+        {
+          "type": "color",
+          "id": "image_text_color_1",
+          "label": "Heading color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "header",
+          "content": "Image 2"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_2",
+          "label": "Image",
+          "info": "1200 x 1200px .jpg recommended"
+        },
+        {
+          "type": "text",
+          "id": "image_heading_2",
+          "label": "Heading"
+        },
+        {
+          "type": "url",
+          "id": "image_link_2",
+          "label": "Link"
+        },
+        {
+          "type": "color",
+          "id": "image_text_color_2",
+          "label": "Heading color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "header",
+          "content": "Image 3"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_3",
+          "label": "Image",
+          "info": "1200 x 1200px .jpg recommended"
+        },
+        {
+          "type": "text",
+          "id": "image_heading_3",
+          "label": "Heading"
+        },
+        {
+          "type": "url",
+          "id": "image_link_3",
+          "label": "Link"
+        },
+        {
+          "type": "color",
+          "id": "image_text_color_3",
+          "label": "Heading color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "header",
+          "content": "Featured product"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "color",
+          "id": "product_card_background",
+          "label": "Card background"
+        },
+        {
+          "type": "color",
+          "id": "product_card_text_color",
+          "label": "Card text"
+        },
+        {
+          "type": "header",
+          "content": "Appearance"
+        },
+        {
+          "type": "select",
+          "id": "promo_content_layout",
+          "label": "Promotional content layout",
+          "options": [
+            {
+              "value": "grid",
+              "label": "Grid"
+            },
+            {
+              "value": "collage",
+              "label": "Collage"
+            },
+            {
+              "value": "carousel",
+              "label": "Carousel"
+            }
+          ],
+          "default": "grid"
+        },
+        {
+          "type": "checkbox",
+          "id": "stretch_promo",
+          "label": "Stretch promotional content to fill",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "mega_menu_background",
+          "label": "Mega menu background",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "mega_menu_border",
+          "label": "Mega menu border",
+          "default": "#e5e5e5"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

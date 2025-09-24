@@ -1,0 +1,181 @@
+<style>
+/* Responsive, modern, and interactive cart styles */
+.cart-page {
+	max-width: 900px;
+	margin: 40px auto;
+	padding: 32px;
+	background: #fff;
+	border-radius: 16px;
+	box-shadow: 0 4px 32px rgba(0,0,0,0.10);
+	animation: fadeInCart 0.7s cubic-bezier(.4,0,.2,1);
+}
+@keyframes fadeInCart {
+	from { opacity: 0; transform: translateY(40px); }
+	to { opacity: 1; transform: none; }
+}
+.cart-page h1 {
+	font-size: 2.4rem;
+	margin-bottom: 28px;
+	color: #1a1a1a;
+	letter-spacing: 1px;
+	text-align: center;
+}
+.cart-table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0 12px;
+	margin-bottom: 36px;
+}
+.cart-table th, .cart-table td {
+	padding: 18px 14px;
+	text-align: left;
+	background: #f9f9f9;
+	border-radius: 8px;
+	box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+}
+.cart-table th {
+	background: #f1f3f6;
+	color: #333;
+	font-weight: 700;
+	font-size: 1.1rem;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+}
+.cart-table tr {
+	transition: box-shadow 0.2s;
+}
+.cart-table tr:hover {
+	box-shadow: 0 2px 12px rgba(39,174,96,0.08);
+}
+.cart-product {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+}
+.cart-product img {
+	width: 70px;
+	height: 70px;
+	object-fit: cover;
+	border-radius: 10px;
+	background: #f5f5f5;
+	box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+	transition: transform 0.2s;
+}
+.cart-product img:hover {
+	transform: scale(1.07) rotate(-2deg);
+}
+.cart-summary {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 14px;
+	font-size: 1.25rem;
+	margin-bottom: 28px;
+	font-weight: 500;
+}
+.cart-total-label {
+	color: #888;
+}
+.cart-total-value {
+	color: #27ae60;
+	font-weight: bold;
+	font-size: 1.4rem;
+	letter-spacing: 0.5px;
+}
+.checkout-btn {
+	display: inline-block;
+	background: linear-gradient(90deg, #27ae60 0%, #2196f3 100%);
+	color: #fff;
+	padding: 16px 44px;
+	border-radius: 8px;
+	font-size: 1.15rem;
+	font-weight: 600;
+	text-decoration: none;
+	box-shadow: 0 2px 12px rgba(33,150,243,0.10);
+	border: none;
+	cursor: pointer;
+	transition: background 0.2s, transform 0.15s;
+	outline: none;
+}
+.checkout-btn:hover, .checkout-btn:focus {
+	background: linear-gradient(90deg, #2196f3 0%, #27ae60 100%);
+	transform: translateY(-2px) scale(1.03);
+}
+@media (max-width: 900px) {
+	.cart-page {
+		padding: 18px 4vw;
+	}
+	.cart-table th, .cart-table td {
+		padding: 12px 6px;
+		font-size: 0.98rem;
+	}
+	.cart-product img {
+		width: 50px;
+		height: 50px;
+	}
+}
+@media (max-width: 600px) {
+	.cart-page {
+		margin: 16px 0;
+		padding: 8px 0;
+		border-radius: 0;
+		box-shadow: none;
+	}
+	.cart-table th, .cart-table td {
+		font-size: 0.93rem;
+		padding: 8px 2px;
+	}
+	.cart-product img {
+		width: 38px;
+		height: 38px;
+	}
+	.cart-summary {
+		font-size: 1.05rem;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 4px;
+	}
+	.checkout-btn {
+		width: 100%;
+		padding: 14px 0;
+		font-size: 1rem;
+	}
+}
+</style>
+
+<div class="cart-page">
+	<h1>Your Cart</h1>
+	{% if cart.item_count > 0 %}
+		<table class="cart-table">
+			<thead>
+				<tr>
+					<th>Product</th>
+					<th>Price</th>
+					<th>Quantity</th>
+					<th>Total</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for item in cart.items %}
+				<tr>
+					<td class="cart-product">
+						<img src="{{ item.image | img_url: '100x100' }}" alt="{{ item.product.title }}" />
+						<span>{{ item.product.title }}</span>
+					</td>
+					<td>${{ item.price  }}</td>
+					<td>{{ item.quantity }}</td>
+					<td>${{ item.line_price  }}</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+		<div class="cart-summary">
+			<span class="cart-total-label">Cart Total:</span>
+			<span class="cart-total-value">${{ cart.total_price  }}</span>
+		</div>
+		<a href="/checkout" class="checkout-btn">Proceed to Checkout</a>
+	{% else %}
+		<p>Your cart is currently empty.</p>
+	{% endif %}
+</div>
+

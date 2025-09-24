@@ -1,0 +1,17 @@
+{
+    "type": "footer",
+    "name": "Footer Group",
+    "sections": {
+        "footer":{
+            "type": "footer",
+            "settings": {
+                "background_color": "#f1f1f1",
+                "text_color": "#333333",
+                "link_color": "#27ae60"
+            }
+        }
+    },
+    "order": [
+        "footer"
+    ]
+}

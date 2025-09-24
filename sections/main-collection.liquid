@@ -1,0 +1,106 @@
+{%  stylesheet  %}  
+    .collection-page {
+        padding: 32px 0;
+    }
+
+    .collection-title {
+        font-size: 2.2rem;
+        margin-bottom: 32px;
+        text-align: center;
+        color: #1a1a1a;
+        letter-spacing: 1px;
+    }
+
+    .collection-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 32px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .collection-product {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.07);
+        overflow: hidden;
+        transition: box-shadow 0.18s, transform 0.18s;
+    }
+
+    .collection-product:hover {
+        box-shadow: 0 6px 32px rgba(33, 150, 243, 0.10);
+        transform: translateY(-4px) scale(1.03);
+    }
+
+    .collection-product-image {
+        width: 100%;
+        height: 320px;
+        object-fit: cover;
+        display: block;
+        background: #f5f5f5;
+    }
+
+    .collection-product-title {
+        padding: 18px 12px;
+        font-size: 1.1rem;
+        color: #222;
+        text-align: center;
+        font-weight: 500;
+    }
+
+    @media (max-width: 900px) {
+        .collection-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .collection-product-image {
+            height: 220px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .collection-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .collection-title {
+            font-size: 1.4rem;
+            margin-bottom: 18px;
+        }
+
+        .collection-product-image {
+            height: 160px;
+        }
+    }
+{% endstylesheet %}
+
+<div class="collection-page container">
+    <h1 class="collection-title">{{ collection.title }}</h1>
+    <div class="collection-grid">
+        {% for product in collection.products %}
+        <div class="collection-product">
+            <a href="{{ product.url }}">
+                <img src="{{ product.featured_image | image_url: width:400 }}"
+                     alt="{{ product.title }}"
+                     class="collection-product-image" />
+                <div class="collection-product-title">{{ product.title }}</div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% schema %}
+{
+    "name": "Main Collection",
+    "settings": [],
+    "presets": [
+        {
+            "name": "Main Collection",
+            "category": "Collections"
+        }
+    ]
+}
+{% endschema %}

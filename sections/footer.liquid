@@ -1,0 +1,163 @@
+<style>
+.footer-section {
+  background: #181c20;
+  color: #fff;
+  padding: 48px 0 32px 0;
+  font-size: 1rem;
+}
+.footer-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 48px;
+  flex-wrap: wrap;
+}
+.footer-menu {
+  flex: 1;
+}
+.footer-menu-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 18px;
+  letter-spacing: 1px;
+}
+.footer-menu-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.footer-menu-list li {
+  margin-bottom: 10px;
+}
+.footer-menu-list a {
+  color: #fff;
+  text-decoration: none;
+  transition: color 0.18s;
+}
+.footer-menu-list a:hover {
+  color: #27ae60;
+}
+.footer-newsletter {
+  flex: 1;
+  max-width: 400px;
+  background: #23272b;
+  border-radius: 10px;
+  padding: 32px 28px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.10);
+}
+.footer-newsletter-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.footer-newsletter-form {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+.footer-newsletter-input {
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: 6px;
+  border: none;
+  font-size: 1rem;
+}
+.footer-newsletter-btn {
+  background: linear-gradient(90deg, #27ae60 0%, #2196f3 100%);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 12px 24px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s;
+}
+.footer-newsletter-btn:hover {
+  background: linear-gradient(90deg, #2196f3 0%, #27ae60 100%);
+}
+@media (max-width: 900px) {
+  .footer-container {
+    flex-direction: column;
+    gap: 32px;
+    align-items: stretch;
+  }
+  .footer-newsletter {
+    max-width: 100%;
+  }
+}
+</style>
+
+<footer class="footer-section">
+  <div class="footer-container container">
+    {% for block in section.blocks %}
+        {% case block.type %}
+            {% when 'menu' %}
+                <div class="footer-menu">
+                    <div class="footer-menu-title">{{ block.settings.menu_title }}</div>
+                    <ul class="footer-menu-list">
+                        {% for link in linklists[block.settings.menu].links %}
+                            <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {%  when 'newsletter' %}
+                <div class="footer-newsletter">
+                    <h2>
+                        {{ block.settings.newsletter_heading }}
+                    </h2>
+                    {%  form  'contact' %}  
+                        <input type="hidden" name="form_type" value="customer" />
+                        <input type="hidden" name="utf8" value="✓" />
+                        <input class="footer-newsletter-input" type="email" name="contact[email]" placeholder="Your email address" required />
+                        <button class="footer-newsletter-btn" type="submit">Subscribe</button>
+                    {% endform %}
+                </div>
+            {% endcase %}
+    {% endfor %}
+    </div>
+  </div>
+</footer>
+
+
+{%  schema  %} 
+{
+  "name": "Footer Group",
+  "settings": [],
+  "blocks": [
+    {
+        "type": "menu",
+        "name": "Footer Menu",
+        "settings": [
+            
+            {
+                "type": "link_list",
+                "id": "menu",
+                "label": "Select Menu"
+            },
+           
+        ]
+    },
+    {
+        "type": "newsletter",
+        "name": "Newsletter Signup",
+        "settings": [
+            {
+                "type": "text",
+                "id": "newsletter_heading",
+                "label": "Newsletter Heading",
+                "default": "Subscribe to our Newsletter"
+            }
+        ]
+    },
+  ],
+  "presets": [
+    {
+      "name": "Footer Group",
+      "category": "Footer"
+    }
+  ]
+}
+{% endschema %}
