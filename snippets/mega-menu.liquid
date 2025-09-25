@@ -4,7 +4,7 @@
   assign max_columns = block.settings.max_columns | default: 4
   assign layout = block.settings.layout | default: 'horizontal'
   
-  # Count menu columns (sub-menu items)
+  # Count menu columns (sub-menu items) - PRIORITY #1
   assign menu_columns = 0
   if link.links.size > 0
     assign menu_columns = link.links.size
@@ -13,32 +13,36 @@
     endif
   endif
   
-  # Count promotional items
+  # Calculate remaining columns for promotional content - PRIORITY #2
+  assign remaining_columns = max_columns | minus: menu_columns
   assign promo_items = 0
-  if block.settings.image_1 != blank
-    assign promo_items = promo_items | plus: 1
-  endif
-  if block.settings.image_2 != blank
-    assign promo_items = promo_items | plus: 1
-  endif
-  if block.settings.image_3 != blank
-    assign promo_items = promo_items | plus: 1
-  endif
-  if block.settings.product != blank
-    assign promo_items = promo_items | plus: 1
-  endif
   
-  # Calculate total columns needed
-  assign total_columns = menu_columns | plus: promo_items
-  if total_columns > max_columns
-    assign total_columns = max_columns
-    assign remaining_columns = max_columns | minus: menu_columns
-    if remaining_columns > 0
-      assign promo_items = remaining_columns
-    else
-      assign promo_items = 0
+  # Only show promo items if there are remaining columns
+  if remaining_columns > 0
+    # Count available promotional items
+    assign available_promo = 0
+    if block.settings.image_1 != blank
+      assign available_promo = available_promo | plus: 1
+    endif
+    if block.settings.image_2 != blank
+      assign available_promo = available_promo | plus: 1
+    endif
+    if block.settings.image_3 != blank
+      assign available_promo = available_promo | plus: 1
+    endif
+    if block.settings.product != blank
+      assign available_promo = available_promo | plus: 1
+    endif
+    
+    # Use as many promo items as we have remaining columns
+    assign promo_items = remaining_columns
+    if available_promo < remaining_columns
+      assign promo_items = available_promo
     endif
   endif
+  
+  # Calculate actual total columns used
+  assign total_columns_used = menu_columns | plus: promo_items
 -%}
 
 <div class="mega-menu" 
@@ -48,30 +52,36 @@
   
   <div class="mega-menu-wrapper">
     <div class="mega-menu-container">
-      <div class="mega-menu-content">
+      <div class="mega-menu-content" data-columns="{{ total_columns_used }}">
         
-        {%- comment -%} Menu Links Section {%- endcomment -%}
+        {%- comment -%} PRIORITY 1: Menu Links Section - Always shown first {%- endcomment -%}
         {% if link.links.size > 0 %}
           {% for child_link in link.links limit: menu_columns %}
             <div class="mega-menu-column menu-column">
-              <a href="{{ child_link.url }}" class="mega-menu-heading">
-                {{ child_link.title }}
-              </a>
-              
-              {% if child_link.links.size > 0 %}
-                <ul class="mega-menu-sublinks">
-                  {% for grandchild_link in child_link.links %}
-                    <li>
-                      <a href="{{ grandchild_link.url }}">{{ grandchild_link.title }}</a>
-                    </li>
-                  {% endfor %}
-                </ul>
-              {% endif %}
+              <div class="menu-column-inner">
+                <a href="{{ child_link.url }}" class="mega-menu-heading">
+                  {{ child_link.title }}
+                  <span class="heading-underline"></span>
+                </a>
+                
+                {% if child_link.links.size > 0 %}
+                  <ul class="mega-menu-sublinks">
+                    {% for grandchild_link in child_link.links %}
+                      <li>
+                        <a href="{{ grandchild_link.url }}" class="sublink">
+                          <span class="sublink-text">{{ grandchild_link.title }}</span>
+                          <span class="sublink-arrow">→</span>
+                        </a>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </div>
             </div>
           {% endfor %}
         {% endif %}
         
-        {%- comment -%} Promotional Content Section {%- endcomment -%}
+        {%- comment -%} PRIORITY 2: Promotional Content - Fill remaining columns {%- endcomment -%}
         {% assign promo_count = 0 %}
         
         {%- comment -%} Image 1 {%- endcomment -%}
@@ -80,21 +90,26 @@
           <div class="mega-menu-column promo-column">
             <div class="promo-item promo-image">
               {% if block.settings.image_link_1 != blank %}
-                <a href="{{ block.settings.image_link_1 }}">
+                <a href="{{ block.settings.image_link_1 }}" class="promo-link">
               {% endif %}
               
               <div class="promo-image-wrapper">
-                <img src="{{ block.settings.image_1 | image_url: width: 400 }}"
+                <img src="{{ block.settings.image_1 | image_url: width: 600 }}"
                      alt="{{ block.settings.image_heading_1 | default: block.settings.image_1.alt | escape }}"
-                     loading="lazy">
+                     loading="lazy"
+                     class="promo-image">
                 
-                {% if block.settings.image_heading_1 != blank %}
-                  <div class="promo-image-overlay">
-                    <h3 style="color: {{ block.settings.image_text_color_1 | default: '#ffffff' }}">
+                <div class="promo-image-overlay">
+                  {% if block.settings.image_heading_1 != blank %}
+                    <h3 class="promo-heading" style="color: {{ block.settings.image_text_color_1 | default: '#ffffff' }}">
                       {{ block.settings.image_heading_1 }}
                     </h3>
+                  {% endif %}
+                  <div class="promo-cta">
+                    <span class="cta-text">Explore Now</span>
+                    <span class="cta-arrow">→</span>
                   </div>
-                {% endif %}
+                </div>
               </div>
               
               {% if block.settings.image_link_1 != blank %}
@@ -110,21 +125,26 @@
           <div class="mega-menu-column promo-column">
             <div class="promo-item promo-image">
               {% if block.settings.image_link_2 != blank %}
-                <a href="{{ block.settings.image_link_2 }}">
+                <a href="{{ block.settings.image_link_2 }}" class="promo-link">
               {% endif %}
               
               <div class="promo-image-wrapper">
-                <img src="{{ block.settings.image_2 | image_url: width: 400 }}"
+                <img src="{{ block.settings.image_2 | image_url: width: 600 }}"
                      alt="{{ block.settings.image_heading_2 | default: block.settings.image_2.alt | escape }}"
-                     loading="lazy">
+                     loading="lazy"
+                     class="promo-image">
                 
-                {% if block.settings.image_heading_2 != blank %}
-                  <div class="promo-image-overlay">
-                    <h3 style="color: {{ block.settings.image_text_color_2 | default: '#ffffff' }}">
+                <div class="promo-image-overlay">
+                  {% if block.settings.image_heading_2 != blank %}
+                    <h3 class="promo-heading" style="color: {{ block.settings.image_text_color_2 | default: '#ffffff' }}">
                       {{ block.settings.image_heading_2 }}
                     </h3>
+                  {% endif %}
+                  <div class="promo-cta">
+                    <span class="cta-text">Explore Now</span>
+                    <span class="cta-arrow">→</span>
                   </div>
-                {% endif %}
+                </div>
               </div>
               
               {% if block.settings.image_link_2 != blank %}
@@ -140,21 +160,26 @@
           <div class="mega-menu-column promo-column">
             <div class="promo-item promo-image">
               {% if block.settings.image_link_3 != blank %}
-                <a href="{{ block.settings.image_link_3 }}">
+                <a href="{{ block.settings.image_link_3 }}" class="promo-link">
               {% endif %}
               
               <div class="promo-image-wrapper">
-                <img src="{{ block.settings.image_3 | image_url: width: 400 }}"
+                <img src="{{ block.settings.image_3 | image_url: width: 600 }}"
                      alt="{{ block.settings.image_heading_3 | default: block.settings.image_3.alt | escape }}"
-                     loading="lazy">
+                     loading="lazy"
+                     class="promo-image">
                 
-                {% if block.settings.image_heading_3 != blank %}
-                  <div class="promo-image-overlay">
-                    <h3 style="color: {{ block.settings.image_text_color_3 | default: '#ffffff' }}">
+                <div class="promo-image-overlay">
+                  {% if block.settings.image_heading_3 != blank %}
+                    <h3 class="promo-heading" style="color: {{ block.settings.image_text_color_3 | default: '#ffffff' }}">
                       {{ block.settings.image_heading_3 }}
                     </h3>
+                  {% endif %}
+                  <div class="promo-cta">
+                    <span class="cta-text">Explore Now</span>
+                    <span class="cta-arrow">→</span>
                   </div>
-                {% endif %}
+                </div>
               </div>
               
               {% if block.settings.image_link_3 != blank %}
@@ -170,12 +195,13 @@
           <div class="mega-menu-column promo-column">
             <div class="promo-item promo-product" 
                  style="background-color: {{ block.settings.product_card_background | default: 'transparent' }}; color: {{ block.settings.product_card_text_color | default: 'inherit' }};">
-              <a href="{{ product.url }}">
+              <a href="{{ product.url }}" class="product-link">
                 {% if product.featured_image %}
                   <div class="product-image">
-                    <img src="{{ product.featured_image | image_url: width: 300 }}"
+                    <img src="{{ product.featured_image | image_url: width: 400 }}"
                          alt="{{ product.featured_image.alt | default: product.title | escape }}"
                          loading="lazy">
+                    <div class="product-badge">Featured</div>
                   </div>
                 {% endif %}
                 
@@ -186,6 +212,10 @@
                       <span class="price-compare">{{ product.compare_at_price | money }}</span>
                     {% endif %}
                     <span class="price">{{ product.price | money }}</span>
+                  </div>
+                  <div class="product-cta">
+                    <span>View Product</span>
+                    <span class="cta-arrow">→</span>
                   </div>
                 </div>
               </a>
@@ -199,6 +229,7 @@
 </div>
 
 <style>
+  /* === MEGA MENU CONTAINER === */
   .mega-menu {
     position: absolute;
     top: 100%;
@@ -209,12 +240,13 @@
     background: {{ block.settings.mega_menu_background | default: '#ffffff' }};
     border: 1px solid {{ block.settings.mega_menu_border | default: '#e5e5e5' }};
     border-top: none;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-10px);
-    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    transform: translateY(-20px);
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
     z-index: 999;
+    backdrop-filter: blur(10px);
   }
 
   .has-mega-menu:hover .mega-menu {
@@ -227,73 +259,101 @@
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0 20px;
+    padding: 0 30px;
   }
 
   .mega-menu-container {
-    padding: 50px 0;
+    padding: 60px 0;
   }
 
+  /* === GRID LAYOUT SYSTEM === */
   .mega-menu-content {
     display: grid;
-    gap: 50px;
+    gap: 60px;
     width: 100%;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   }
 
-  /* Override with specific column counts */
-  .mega-menu[data-max-columns="4"] .mega-menu-content {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  .mega-menu[data-max-columns="3"] .mega-menu-content {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .mega-menu[data-max-columns="2"] .mega-menu-content {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .mega-menu[data-max-columns="1"] .mega-menu-content {
-    grid-template-columns: 1fr;
-  }
-
-  /* Ensure we don't exceed the max columns even with auto-fit */
-  @supports (grid-template-columns: repeat(auto-fit, minmax(250px, 1fr))) {
-    .mega-menu-content {
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    }
-  }
+  /* Dynamic column count based on actual content */
+  .mega-menu-content[data-columns="1"] { grid-template-columns: 1fr; }
+  .mega-menu-content[data-columns="2"] { grid-template-columns: repeat(2, 1fr); }
+  .mega-menu-content[data-columns="3"] { grid-template-columns: repeat(3, 1fr); }
+  .mega-menu-content[data-columns="4"] { grid-template-columns: repeat(4, 1fr); }
 
   .mega-menu-column {
     min-width: 0;
     display: flex;
     flex-direction: column;
+    height: 100%;
   }
 
+  /* === MENU COLUMNS STYLING === */
   .menu-column {
-    /* Styling specific to menu columns */
+    position: relative;
   }
 
-  .promo-column {
-    /* Styling specific to promo columns */
+  .menu-column-inner {
+    height: 100%;
+    padding: 25px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    border: 1px solid #e9ecef;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .menu-column-inner::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .menu-column:hover .menu-column-inner {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 40px rgba(102, 126, 234, 0.2);
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  }
+
+  .menu-column:hover .menu-column-inner::before {
+    transform: scaleX(1);
   }
 
   .mega-menu-heading {
     display: block;
     font-weight: 700;
-    font-size: 18px;
-    color: #000;
+    font-size: 20px;
+    color: #2d3748;
     text-decoration: none;
-    margin-bottom: 20px;
-    padding-bottom: 12px;
-    border-bottom: 2px solid #e5e5e5;
-    transition: color 0.3s ease, border-color 0.3s ease;
+    margin-bottom: 25px;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+
+  .heading-underline {
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    transition: width 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    border-radius: 2px;
   }
 
   .mega-menu-heading:hover {
-    color: #007acc;
-    border-bottom-color: #007acc;
+    color: #667eea;
+    transform: translateX(5px);
+  }
+
+  .mega-menu-heading:hover .heading-underline {
+    width: 100%;
   }
 
   .mega-menu-sublinks {
@@ -303,46 +363,94 @@
   }
 
   .mega-menu-sublinks li {
-    margin-bottom: 12px;
+    margin-bottom: 15px;
   }
 
-  .mega-menu-sublinks a {
-    color: #666;
+  .sublink {
+    color: #718096;
     text-decoration: none;
-    font-size: 15px;
-    line-height: 1.4;
-    transition: color 0.3s ease;
-    display: block;
-    padding: 4px 0;
+    font-size: 16px;
+    line-height: 1.5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 15px;
+    border-radius: 10px;
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+    overflow: hidden;
   }
 
-  .mega-menu-sublinks a:hover {
-    color: #007acc;
+  .sublink::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+    transition: left 0.5s ease;
+  }
+
+  .sublink:hover {
+    color: #667eea;
+    background: rgba(102, 126, 234, 0.08);
+    transform: translateX(8px);
+    padding-left: 20px;
+  }
+
+  .sublink:hover::before {
+    left: 100%;
+  }
+
+  .sublink-arrow {
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all 0.3s ease;
+    font-weight: 600;
+    color: #667eea;
+  }
+
+  .sublink:hover .sublink-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* === PROMOTIONAL COLUMNS STYLING === */
+  .promo-column {
+    position: relative;
   }
 
   .promo-item {
     display: flex;
     flex-direction: column;
     height: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+  }
+
+  .promo-link {
+    text-decoration: none;
+    display: block;
+    height: 100%;
   }
 
   .promo-image-wrapper {
     position: relative;
     overflow: hidden;
-    border-radius: 12px;
-    flex: 1;
-    min-height: 250px;
+    border-radius: 20px;
+    height: 350px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   }
 
-  .promo-image-wrapper img {
+  .promo-image {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.4s ease;
-  }
-
-  .promo-image:hover .promo-image-wrapper img {
-    transform: scale(1.05);
+    transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   }
 
   .promo-image-overlay {
@@ -351,33 +459,83 @@
     left: 0;
     right: 0;
     background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
-    padding: 30px 25px 25px;
+    padding: 40px 30px 30px;
+    transform: translateY(20px);
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   }
 
-  .promo-image-overlay h3 {
-    margin: 0;
-    font-size: 20px;
+  .promo-heading {
+    margin: 0 0 15px 0;
+    font-size: 24px;
     font-weight: 700;
     line-height: 1.3;
+    transform: translateY(20px);
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.1s;
   }
 
-  .promo-product {
-    border-radius: 12px;
-    padding: 25px;
-    text-align: center;
-    border: 1px solid #e5e5e5;
-    transition: all 0.3s ease;
-    height: 100%;
+  .promo-cta {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 600;
+    font-size: 16px;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.2s;
+  }
+
+  .cta-arrow {
+    transition: transform 0.3s ease;
+  }
+
+  /* Hover Effects for Promo Images */
+  .promo-item:hover .promo-image-wrapper {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+  }
+
+  .promo-item:hover .promo-image {
+    transform: scale(1.1);
+  }
+
+  .promo-item:hover .promo-image-overlay {
+    transform: translateY(0);
+  }
+
+  .promo-item:hover .promo-heading {
+    transform: translateY(0);
+  }
+
+  .promo-item:hover .promo-cta {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .promo-item:hover .cta-arrow {
+    transform: translateX(5px);
+  }
+
+  /* === PRODUCT STYLING === */
+  .promo-product {
+    border-radius: 20px;
+    padding: 30px;
+    text-align: center;
+    border: 1px solid #e2e8f0;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    height: 100%;
+    background: linear-gradient(135deg, #ffffff 0%, #f7fafc 100%);
+    position: relative;
+    overflow: hidden;
   }
 
   .promo-product:hover {
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
-    transform: translateY(-2px);
+    transform: translateY(-8px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
   }
 
-  .promo-product a {
+  .product-link {
     text-decoration: none;
     color: inherit;
     display: flex;
@@ -386,14 +544,32 @@
   }
 
   .product-image {
-    margin-bottom: 15px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 15px;
   }
 
   .product-image img {
     width: 100%;
-    height: 180px;
+    height: 200px;
     object-fit: cover;
-    border-radius: 8px;
+    border-radius: 15px;
+    transition: transform 0.4s ease;
+  }
+
+  .product-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
   }
 
   .product-info {
@@ -404,56 +580,90 @@
   }
 
   .product-info h4 {
-    font-size: 17px;
-    margin: 0 0 12px 0;
-    font-weight: 600;
+    font-size: 18px;
+    margin: 0 0 15px 0;
+    font-weight: 700;
     line-height: 1.3;
+    color: #2d3748;
+    transition: color 0.3s ease;
   }
 
   .product-price {
     display: flex;
     justify-content: center;
-    gap: 10px;
+    gap: 12px;
     align-items: center;
-    margin-top: auto;
+    margin: 15px 0;
   }
 
   .price-compare {
     text-decoration: line-through;
-    color: #999;
+    color: #a0aec0;
     font-size: 14px;
   }
 
   .price {
     font-weight: 700;
-    font-size: 18px;
-    color: #007acc;
+    font-size: 20px;
+    color: #667eea;
   }
 
-  /* Layout Variations */
+  .product-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #667eea;
+    font-weight: 600;
+    margin-top: auto;
+    padding-top: 15px;
+    transition: all 0.3s ease;
+  }
+
+  .promo-product:hover .product-image img {
+    transform: scale(1.05);
+  }
+
+  .promo-product:hover .product-info h4 {
+    color: #667eea;
+  }
+
+  .promo-product:hover .product-cta {
+    transform: translateY(-3px);
+  }
+
+  .promo-product:hover .product-cta .cta-arrow {
+    transform: translateX(5px);
+  }
+
+  /* === LAYOUT VARIATIONS === */
   .mega-menu[data-layout="horizontal_center"] .mega-menu-content {
     justify-content: center;
-    max-width: 800px;
+    max-width: 900px;
     margin: 0 auto;
   }
 
   .mega-menu[data-layout="vertical"] .mega-menu-wrapper {
-    max-width: 350px;
+    max-width: 400px;
   }
 
   .mega-menu[data-layout="vertical"] .mega-menu-content {
-    grid-template-columns: 1fr;
-    gap: 30px;
+    grid-template-columns: 1fr !important;
+    gap: 40px;
   }
 
-  /* Responsive Design */
+  /* === RESPONSIVE DESIGN === */
   @media (max-width: 1024px) {
     .mega-menu-wrapper {
-      padding: 0 30px;
+      padding: 0 25px;
     }
     
     .mega-menu-content {
       gap: 40px;
+    }
+
+    .mega-menu-container {
+      padding: 40px 0;
     }
   }
 
@@ -470,6 +680,7 @@
       box-shadow: none;
       overflow-y: auto;
       z-index: 9999;
+      backdrop-filter: none;
     }
 
     .has-mega-menu:hover .mega-menu {
@@ -485,26 +696,30 @@
     }
 
     .mega-menu-content {
-      grid-template-columns: 1fr;
-      gap: 35px;
+      grid-template-columns: 1fr !important;
+      gap: 30px;
+    }
+
+    .menu-column-inner {
+      padding: 20px;
     }
 
     .mega-menu-heading {
-      font-size: 20px;
-      margin-bottom: 15px;
+      font-size: 18px;
+      margin-bottom: 20px;
     }
 
-    .mega-menu-sublinks a {
-      font-size: 16px;
-      padding: 6px 0;
+    .sublink {
+      font-size: 15px;
+      padding: 8px 12px;
     }
 
     .promo-image-wrapper {
-      min-height: 200px;
+      height: 250px;
     }
 
     .product-image img {
-      height: 150px;
+      height: 160px;
     }
   }
 
@@ -518,7 +733,19 @@
     }
     
     .mega-menu-content {
-      gap: 25px;
+      gap: 20px;
+    }
+
+    .menu-column-inner {
+      padding: 15px;
+    }
+
+    .promo-image-overlay {
+      padding: 20px 15px 15px;
+    }
+
+    .promo-heading {
+      font-size: 20px;
     }
   }
 </style>
