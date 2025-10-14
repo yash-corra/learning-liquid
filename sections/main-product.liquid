@@ -21,6 +21,92 @@
                     <button type="submit"
                             class="add-to-cart">Add to Cart</button>
                     {% endform %}
+                {% when 'metafields' %}
+                    <div class="product-metafields">
+                        {%- comment -%} Material Metafield {%- endcomment -%}
+                        {% if product.metafields.custom.material != blank %}
+                            <div class="metafield-section">
+                                <button class="metafield-toggle" aria-expanded="false" aria-controls="material-content">
+                                    <span class="metafield-title">Material</span>
+                                    <svg class="metafield-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                        <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </button>
+                                <div class="metafield-content" id="material-content">
+                                    <div class="metafield-text">
+                                        {{ product.metafields.custom.material.value }}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {%- comment -%} Care Guide Metafield {%- endcomment -%}
+                        {% if product.metafields.custom.care_guide != blank %}
+                            <div class="metafield-section">
+                                <button class="metafield-toggle" aria-expanded="false" aria-controls="care-guide-content">
+                                    <span class="metafield-title">Care Guide</span>
+                                    <svg class="metafield-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                        <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </button>
+                                <div class="metafield-content" id="care-guide-content">
+                                    <div class="metafield-text">
+                                        {{ product.metafields.custom.care_guide.value }}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {%- comment -%} Delivery Time Metafield {%- endcomment -%}
+                        {% if product.metafields.custom.delivery_time != blank %}
+                            <div class="metafield-section">
+                                <button class="metafield-toggle" aria-expanded="false" aria-controls="delivery-time-content">
+                                    <span class="metafield-title">Delivery Information</span>
+                                    <svg class="metafield-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                        <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </button>
+                                <div class="metafield-content" id="delivery-time-content">
+                                    <div class="metafield-text">
+                                        {{ product.metafields.custom.delivery_time.value }}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {%- comment -%} Additional custom metafields can be added here {%- endcomment -%}
+                        {% if product.metafields.custom.size_guide != blank %}
+                            <div class="metafield-section">
+                                <button class="metafield-toggle" aria-expanded="false" aria-controls="size-guide-content">
+                                    <span class="metafield-title">Size Guide</span>
+                                    <svg class="metafield-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                        <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </button>
+                                <div class="metafield-content" id="size-guide-content">
+                                    <div class="metafield-text">
+                                        {{ product.metafields.custom.size_guide.value }}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {% if product.metafields.custom.warranty != blank %}
+                            <div class="metafield-section">
+                                <button class="metafield-toggle" aria-expanded="false" aria-controls="warranty-content">
+                                    <span class="metafield-title">Warranty</span>
+                                    <svg class="metafield-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                        <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </button>
+                                <div class="metafield-content" id="warranty-content">
+                                    <div class="metafield-text">
+                                        {{ product.metafields.custom.warranty.value }}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
             {% endcase %}
         {% endfor %}
 
@@ -87,6 +173,87 @@
         color: #555;
         font-size: 1rem;
         line-height: 1.6;
+        margin-bottom: 24px;
+    }
+
+    /* === METAFIELDS STYLES === */
+    .product-metafields {
+        margin-top: 24px;
+        border-top: 1px solid #e5e5e5;
+        padding-top: 24px;
+    }
+
+    .metafield-section {
+        border: 1px solid #e5e5e5;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .metafield-section:hover {
+        border-color: #ccc;
+    }
+
+    .metafield-toggle {
+        width: 100%;
+        background: #f8f9fa;
+        border: none;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: left;
+    }
+
+    .metafield-toggle:hover {
+        background: #e9ecef;
+    }
+
+    .metafield-toggle[aria-expanded="true"] {
+        background: #e9ecef;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+    .metafield-title {
+        font-weight: 600;
+        font-size: 1rem;
+        color: #333;
+    }
+
+    .metafield-arrow {
+        transition: transform 0.3s ease;
+        color: #666;
+    }
+
+    .metafield-toggle[aria-expanded="true"] .metafield-arrow {
+        transform: rotate(180deg);
+    }
+
+    .metafield-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+        background: #ffffff;
+    }
+
+    .metafield-content.expanded {
+        max-height: 500px;
+    }
+
+    .metafield-text {
+        padding: 20px;
+        color: #555;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    /* Preserve whitespace for formatted text */
+    .metafield-text {
+        white-space: pre-line;
     }
 
     @media (max-width: 800px) {
@@ -109,27 +276,6 @@
 {
   "name": "Main Product",
   "settings": [
-    // {
-    //   "type": "text",
-    //   "id": "product_title",
-    //   "label": "Product Title",
-    //   "default": "Sample Product"
-    // },
-    // {
-    //   "type": "textarea",
-    //   "id": "product_description",
-    //   "label": "Product Description",
-    //   "default": "This is a sample product description."
-    // },
-    // {
-    //   "type": "range",
-    //   "id": "product_price",
-    //   "label": "Product Price",
-    //   "default": 29.99,
-    //   "min": 0,
-    //   "max": 1000,
-    //   "step": 0.01
-    // }
 
   ],
   "blocks": [
@@ -148,12 +294,39 @@
     {
         "type": "add_to_cart",
         "name": "Add to Cart Button"
+    },
+    {
+        "type": "metafields",
+        "name": "Product Metafields",
+        "settings": [
+            {
+                "type": "paragraph",
+                "content": "Displays product metafields as expandable sections. Supported metafields: material, care_guide, delivery_time, size_guide, warranty."
+            }
+        ]
     }
   ],
   "presets": [
     {
       "name": "Main Product",
-      "category": "Product"
+      "category": "Product",
+      "blocks": [
+        {
+          "type": "title"
+        },
+        {
+          "type": "price"
+        },
+        {
+          "type": "description"
+        },
+        {
+          "type": "add_to_cart"
+        },
+        {
+          "type": "metafields"
+        }
+      ]
     }
   ]
 }

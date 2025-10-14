@@ -28,9 +28,17 @@
           endfor
         -%}
         
-        <div class="nav-item{% if has_mega_menu %} has-mega-menu{% endif %}">
+        {%- liquid
+          assign layout_style = 'dropdown'
+          if has_mega_menu and mega_menu_block.settings.layout_style
+            assign layout_style = mega_menu_block.settings.layout_style
+          endif
+        -%}
+        
+        <div class="nav-item{% if has_mega_menu %} has-mega-menu{% endif %}{% if layout_style == 'drawer' %} has-drawer-menu{% endif %}">
           <a href="{{ link.url }}" class="nav-link" 
-             {% if has_mega_menu %}aria-expanded="false" aria-haspopup="true"{% endif %}>
+             {% if has_mega_menu %}aria-expanded="false" aria-haspopup="true"{% endif %}
+             data-layout-style="{{ layout_style }}">
             {{ link.title }}
             {% if has_mega_menu %}
               <svg class="nav-arrow" width="8" height="5" viewBox="0 0 8 5" fill="none">
@@ -40,7 +48,11 @@
           </a>
           
           {% if has_mega_menu and mega_menu_block %}
-            {% render 'mega-menu', mega_menu: mega_menu_block, link: link %}
+            {% if layout_style == 'drawer' %}
+              {% render 'drawer-mega-menu', mega_menu: mega_menu_block, link: link %}
+            {% else %}
+              {% render 'mega-menu', mega_menu: mega_menu_block, link: link %}
+            {% endif %}
           {% endif %}
         </div>
       {% endfor %}
@@ -131,6 +143,46 @@
     transition: all 0.3s ease;
   }
 
+  /* Drawer Menu Styles */
+  .has-drawer-menu {
+    position: relative;
+  }
+
+  .drawer-mega-menu {
+    position: fixed;
+    top: 0;
+    right: -500px;
+    width: 500px;
+    height: 100vh;
+    background: #ffffff;
+    box-shadow: -5px 0 20px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    transition: right 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    overflow-y: auto;
+  }
+
+  .drawer-mega-menu.active {
+    right: 0;
+  }
+
+  .drawer-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .drawer-overlay.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
   @media (max-width: 768px) {
     .header-nav {
       display: none;
@@ -138,6 +190,11 @@
     
     .mobile-menu-toggle {
       display: flex;
+    }
+
+    .drawer-mega-menu {
+      width: 100%;
+      right: -100%;
     }
   }
 {%- endstyle -%}
@@ -252,6 +309,22 @@
           "id": "menu_item",
           "label": "Menu item",
           "info": "Enter menu item to apply a mega menu dropdown. Must match exactly with your navigation menu item."
+        },
+        {
+          "type": "select",
+          "id": "layout_style",
+          "label": "Layout style",
+          "options": [
+            {
+              "value": "dropdown",
+              "label": "Dropdown Mega Menu"
+            },
+            {
+              "value": "drawer",
+              "label": "Flyout/Drawer Menu"
+            }
+          ],
+          "default": "dropdown"
         },
         {
           "type": "select",

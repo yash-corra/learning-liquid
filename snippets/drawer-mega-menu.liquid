@@ -1,0 +1,654 @@
+{%- liquid
+  assign block = mega_menu
+  assign link = link
+  assign max_columns = 2
+  
+  # Count menu blocks (sub-menu items) - PRIORITY #1
+  assign menu_blocks = 0
+  if link.links.size > 0
+    assign menu_blocks = 1
+  endif
+  
+  # Count promotional blocks - PRIORITY #2
+  assign promo_blocks = 0
+  if block.settings.image_1 != blank
+    assign promo_blocks = promo_blocks | plus: 1
+  endif
+  if block.settings.image_2 != blank
+    assign promo_blocks = promo_blocks | plus: 1
+  endif
+  if block.settings.image_3 != blank
+    assign promo_blocks = promo_blocks | plus: 1
+  endif
+  if block.settings.product != blank
+    assign promo_blocks = promo_blocks | plus: 1
+  endif
+  
+  # Calculate total blocks (max 4)
+  assign total_blocks = menu_blocks | plus: promo_blocks
+  if total_blocks > 4
+    assign total_blocks = 4
+    assign promo_blocks = 4 | minus: menu_blocks
+  endif
+-%}
+
+<div class="drawer-mega-menu" 
+     data-menu="{{ link.title | handleize }}"
+     {{ block.shopify_attributes }}>
+  
+  <div class="drawer-header">
+    <h2 class="drawer-title">{{ link.title }}</h2>
+    <button class="drawer-close" aria-label="Close menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+  
+  <div class="drawer-content">
+    <div class="drawer-blocks">
+      
+      {%- comment -%} PRIORITY 1: Menu Links Section {%- endcomment -%}
+      {% if link.links.size > 0 %}
+        <div class="drawer-block menu-block">
+          <div class="menu-section">
+            <h3 class="menu-section-title">
+              <a href="{{ link.url }}" class="section-link">{{ link.title }}</a>
+            </h3>
+            
+            <ul class="drawer-menu-links">
+              {% for child_link in link.links %}
+                <li class="drawer-menu-item">
+                  {% if child_link.links.size > 0 %}
+                    <div class="expandable-menu-item">
+                      <a href="{{ child_link.url }}" class="menu-link parent-link">
+                        {{ child_link.title }}
+                      </a>
+                      <button class="expand-toggle" aria-expanded="false" aria-label="Toggle {{ child_link.title }} submenu">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                          <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      </button>
+                    </div>
+                    <ul class="submenu-links">
+                      {% for grandchild_link in child_link.links %}
+                        <li>
+                          <a href="{{ grandchild_link.url }}" class="submenu-link">
+                            {{ grandchild_link.title }}
+                          </a>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  {% else %}
+                    <a href="{{ child_link.url }}" class="menu-link">
+                      {{ child_link.title }}
+                    </a>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      {% endif %}
+      
+      {%- comment -%} PRIORITY 2: Promotional Content Blocks {%- endcomment -%}
+      {% assign promo_count = 0 %}
+      
+      {%- comment -%} Image 1 {%- endcomment -%}
+      {% if block.settings.image_1 != blank and promo_count < promo_blocks %}
+        {% assign promo_count = promo_count | plus: 1 %}
+        <div class="drawer-block promo-block">
+          <div class="promo-item promo-image">
+            {% if block.settings.image_link_1 != blank %}
+              <a href="{{ block.settings.image_link_1 }}" class="promo-link">
+            {% endif %}
+            
+            <div class="promo-image-wrapper">
+              <img src="{{ block.settings.image_1 | image_url: width: 500 }}"
+                   alt="{{ block.settings.image_heading_1 | default: block.settings.image_1.alt | escape }}"
+                   loading="lazy"
+                   class="promo-image">
+              
+              <div class="promo-overlay">
+                {% if block.settings.image_heading_1 != blank %}
+                  <h4 class="promo-heading" style="color: {{ block.settings.image_text_color_1 | default: '#ffffff' }}">
+                    {{ block.settings.image_heading_1 }}
+                  </h4>
+                {% endif %}
+                <div class="promo-cta">
+                  <span class="cta-text">Explore Now</span>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M6 12L10 8L6 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            
+            {% if block.settings.image_link_1 != blank %}
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+      
+      {%- comment -%} Image 2 {%- endcomment -%}
+      {% if block.settings.image_2 != blank and promo_count < promo_blocks %}
+        {% assign promo_count = promo_count | plus: 1 %}
+        <div class="drawer-block promo-block">
+          <div class="promo-item promo-image">
+            {% if block.settings.image_link_2 != blank %}
+              <a href="{{ block.settings.image_link_2 }}" class="promo-link">
+            {% endif %}
+            
+            <div class="promo-image-wrapper">
+              <img src="{{ block.settings.image_2 | image_url: width: 500 }}"
+                   alt="{{ block.settings.image_heading_2 | default: block.settings.image_2.alt | escape }}"
+                   loading="lazy"
+                   class="promo-image">
+              
+              <div class="promo-overlay">
+                {% if block.settings.image_heading_2 != blank %}
+                  <h4 class="promo-heading" style="color: {{ block.settings.image_text_color_2 | default: '#ffffff' }}">
+                    {{ block.settings.image_heading_2 }}
+                  </h4>
+                {% endif %}
+                <div class="promo-cta">
+                  <span class="cta-text">Explore Now</span>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M6 12L10 8L6 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            
+            {% if block.settings.image_link_2 != blank %}
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+      
+      {%- comment -%} Image 3 {%- endcomment -%}
+      {% if block.settings.image_3 != blank and promo_count < promo_blocks %}
+        {% assign promo_count = promo_count | plus: 1 %}
+        <div class="drawer-block promo-block">
+          <div class="promo-item promo-image">
+            {% if block.settings.image_link_3 != blank %}
+              <a href="{{ block.settings.image_link_3 }}" class="promo-link">
+            {% endif %}
+            
+            <div class="promo-image-wrapper">
+              <img src="{{ block.settings.image_3 | image_url: width: 500 }}"
+                   alt="{{ block.settings.image_heading_3 | default: block.settings.image_3.alt | escape }}"
+                   loading="lazy"
+                   class="promo-image">
+              
+              <div class="promo-overlay">
+                {% if block.settings.image_heading_3 != blank %}
+                  <h4 class="promo-heading" style="color: {{ block.settings.image_text_color_3 | default: '#ffffff' }}">
+                    {{ block.settings.image_heading_3 }}
+                  </h4>
+                {% endif %}
+                <div class="promo-cta">
+                  <span class="cta-text">Explore Now</span>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M6 12L10 8L6 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            
+            {% if block.settings.image_link_3 != blank %}
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+      
+      {%- comment -%} Featured Product {%- endcomment -%}
+      {% if block.settings.product != blank and promo_count < promo_blocks %}
+        {% assign product = block.settings.product %}
+        <div class="drawer-block promo-block">
+          <div class="promo-item promo-product" 
+               style="background-color: {{ block.settings.product_card_background | default: 'transparent' }}; color: {{ block.settings.product_card_text_color | default: 'inherit' }};">
+            <a href="{{ product.url }}" class="product-link">
+              {% if product.featured_image %}
+                <div class="product-image">
+                  <img src="{{ product.featured_image | image_url: width: 400 }}"
+                       alt="{{ product.featured_image.alt | default: product.title | escape }}"
+                       loading="lazy">
+                  <div class="product-badge">Featured</div>
+                </div>
+              {% endif %}
+              
+              <div class="product-info">
+                <h4>{{ product.title }}</h4>
+                <div class="product-price">
+                  {% if product.compare_at_price > product.price %}
+                    <span class="price-compare">{{ product.compare_at_price | money }}</span>
+                  {% endif %}
+                  <span class="price">{{ product.price | money }}</span>
+                </div>
+                <div class="product-cta">
+                  <span>View Product</span>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M6 12L10 8L6 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+      {% endif %}
+      
+    </div>
+  </div>
+</div>
+
+<!-- Drawer Overlay -->
+<div class="drawer-overlay" data-menu="{{ link.title | handleize }}"></div>
+
+<style>
+  /* === DRAWER MEGA MENU STYLES === */
+  .drawer-mega-menu {
+    position: fixed;
+    top: 0;
+    right: -500px;
+    width: 500px;
+    height: 100vh;
+    background: {{ block.settings.mega_menu_background | default: '#ffffff' }};
+    box-shadow: -5px 0 20px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    transition: right 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    overflow-y: auto;
+    font-family: inherit;
+  }
+
+  .drawer-mega-menu.active {
+    right: 0;
+  }
+
+  /* === DRAWER HEADER === */
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 30px;
+    border-bottom: 1px solid #e5e5e5;
+    background: #f8f9fa;
+  }
+
+  .drawer-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: #000;
+  }
+
+  .drawer-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+  }
+
+  .drawer-close:hover {
+    background: rgba(0, 0, 0, 0.1);
+  }
+
+  /* === DRAWER CONTENT === */
+  .drawer-content {
+    padding: 30px;
+  }
+
+  .drawer-blocks {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .drawer-block {
+    width: 100%;
+  }
+
+  /* === MENU SECTION === */
+  .menu-section {
+    margin-bottom: 0;
+  }
+
+  .menu-section-title {
+    margin: 0 0 25px 0;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .section-link {
+    color: #000;
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .section-link:hover {
+    color: #667eea;
+  }
+
+  .drawer-menu-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .drawer-menu-item {
+    margin-bottom: 20px;
+  }
+
+  .expandable-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .menu-link {
+    color: #333;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 500;
+    transition: color 0.3s ease;
+    display: block;
+    padding: 8px 0;
+  }
+
+  .menu-link:hover {
+    color: #000;
+  }
+
+  .parent-link {
+    flex: 1;
+    margin-right: 10px;
+  }
+
+  .expand-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+  }
+
+  .expand-toggle:hover {
+    background: rgba(0, 0, 0, 0.1);
+  }
+
+  .expand-toggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+
+  .submenu-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    padding-left: 20px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+
+  .submenu-links.expanded {
+    max-height: 500px;
+  }
+
+  .submenu-link {
+    color: #666;
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 6px 0;
+    transition: color 0.3s ease;
+    position: relative;
+  }
+
+  .submenu-link:hover {
+    color: #000;
+  }
+
+  .submenu-link::before {
+    content: '';
+    position: absolute;
+    left: -15px;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    background: #ccc;
+    border-radius: 50%;
+    transform: translateY(-50%);
+  }
+
+  /* === PROMO BLOCKS === */
+  .promo-block {
+    margin-bottom: 0;
+  }
+
+  .promo-item {
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+  }
+
+  .promo-item:hover {
+    transform: translateY(-2px);
+  }
+
+  .promo-link {
+    text-decoration: none;
+    display: block;
+  }
+
+  .promo-image-wrapper {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    height: 200px;
+  }
+
+  .promo-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  .promo-item:hover .promo-image {
+    transform: scale(1.05);
+  }
+
+  .promo-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+    padding: 20px;
+    transform: translateY(10px);
+    transition: transform 0.3s ease;
+  }
+
+  .promo-item:hover .promo-overlay {
+    transform: translateY(0);
+  }
+
+  .promo-heading {
+    margin: 0 0 10px 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .promo-cta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+    font-size: 14px;
+  }
+
+  /* === PRODUCT STYLING === */
+  .promo-product {
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    transition: all 0.3s ease;
+  }
+
+  .promo-product:hover {
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  }
+
+  .product-link {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .product-image {
+    margin-bottom: 15px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+
+  .product-image img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+    transition: transform 0.3s ease;
+  }
+
+  .promo-product:hover .product-image img {
+    transform: scale(1.05);
+  }
+
+  .product-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .product-info h4 {
+    font-size: 16px;
+    margin: 0 0 10px 0;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #2d3748;
+  }
+
+  .product-price {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    align-items: center;
+    margin: 10px 0;
+  }
+
+  .price-compare {
+    text-decoration: line-through;
+    color: #a0aec0;
+    font-size: 12px;
+  }
+
+  .price {
+    font-weight: 600;
+    font-size: 16px;
+    color: #667eea;
+  }
+
+  .product-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: #667eea;
+    font-weight: 500;
+    font-size: 14px;
+    margin-top: 10px;
+  }
+
+  /* === OVERLAY === */
+  .drawer-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .drawer-overlay.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 768px) {
+    .drawer-mega-menu {
+      width: 100%;
+      right: -100%;
+    }
+
+    .drawer-header {
+      padding: 15px 20px;
+    }
+
+    .drawer-title {
+      font-size: 20px;
+    }
+
+    .drawer-content {
+      padding: 20px;
+    }
+
+    .drawer-blocks {
+      gap: 30px;
+    }
+
+    .promo-image-wrapper {
+      height: 160px;
+    }
+
+    .product-image img {
+      height: 120px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .drawer-content {
+      padding: 15px;
+    }
+
+    .drawer-blocks {
+      gap: 25px;
+    }
+  }
+</style>

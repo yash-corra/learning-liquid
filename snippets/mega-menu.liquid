@@ -293,63 +293,37 @@
 
   .menu-column-inner {
     height: 100%;
-    padding: 25px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
-    border: 1px solid #e9ecef;
-    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    padding: 0;
+    background: transparent;
+    border: none;
+    transition: none;
     position: relative;
-    overflow: hidden;
-  }
-
-  .menu-column-inner::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 4px;
-    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-
-  .menu-column:hover .menu-column-inner {
-    transform: translateY(-8px);
-    box-shadow: 0 15px 40px rgba(102, 126, 234, 0.2);
-    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
-  }
-
-  .menu-column:hover .menu-column-inner::before {
-    transform: scaleX(1);
+    overflow: visible;
   }
 
   .mega-menu-heading {
     display: block;
     font-weight: 700;
-    font-size: 20px;
-    color: #2d3748;
+    font-size: 18px;
+    color: #000;
     text-decoration: none;
-    margin-bottom: 25px;
+    margin-bottom: 20px;
     position: relative;
-    transition: all 0.3s ease;
+    transition: color 0.3s ease;
   }
 
   .heading-underline {
     position: absolute;
-    bottom: -8px;
+    bottom: -3px;
     left: 0;
     width: 0;
-    height: 3px;
-    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
-    transition: width 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    border-radius: 2px;
+    height: 2px;
+    background: #000;
+    transition: width 0.3s ease;
   }
 
   .mega-menu-heading:hover {
-    color: #667eea;
-    transform: translateX(5px);
+    color: #000;
   }
 
   .mega-menu-heading:hover .heading-underline {
@@ -363,57 +337,31 @@
   }
 
   .mega-menu-sublinks li {
-    margin-bottom: 15px;
+    margin-bottom: 12px;
   }
 
   .sublink {
-    color: #718096;
+    color: #666;
     text-decoration: none;
-    font-size: 16px;
-    line-height: 1.5;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 15px;
-    border-radius: 10px;
-    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    font-size: 14px;
+    line-height: 1.4;
+    display: inline-block;
+    padding: 4px 0;
+    border-radius: 0;
+    transition: color 0.2s ease;
     position: relative;
-    overflow: hidden;
-  }
-
-  .sublink::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
-    transition: left 0.5s ease;
+    background: transparent;
+    border-bottom: 1px solid transparent;
   }
 
   .sublink:hover {
-    color: #667eea;
-    background: rgba(102, 126, 234, 0.08);
-    transform: translateX(8px);
-    padding-left: 20px;
-  }
-
-  .sublink:hover::before {
-    left: 100%;
+    color: #000;
+    background: transparent;
+    border-bottom: 1px solid #000;
   }
 
   .sublink-arrow {
-    opacity: 0;
-    transform: translateX(-10px);
-    transition: all 0.3s ease;
-    font-weight: 600;
-    color: #667eea;
-  }
-
-  .sublink:hover .sublink-arrow {
-    opacity: 1;
-    transform: translateX(0);
+    display: none;
   }
 
   /* === PROMOTIONAL COLUMNS STYLING === */
@@ -701,7 +649,7 @@
     }
 
     .menu-column-inner {
-      padding: 20px;
+      padding: 0;
     }
 
     .mega-menu-heading {
@@ -711,7 +659,7 @@
 
     .sublink {
       font-size: 15px;
-      padding: 8px 12px;
+      padding: 4px 0;
     }
 
     .promo-image-wrapper {
@@ -737,7 +685,7 @@
     }
 
     .menu-column-inner {
-      padding: 15px;
+      padding: 0;
     }
 
     .promo-image-overlay {
